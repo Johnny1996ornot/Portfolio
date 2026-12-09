@@ -29,7 +29,7 @@ SECTION 16  = LIGHTBOX JAVASCRIPT
 SECTION 17  = CONSERVATION CASE STUDY
 SECTION 18  = URBAN-HEAT CASE STUDY
 SECTION 19  = GLOBAL EVENTS / UTILITIES
-SECTION 20  = COTTON CANDY SUNSET THEME / FRAGMENTED HABITAT LINKS
+SECTION 20  = BLUE HOUR SUNSET THEME / FRAGMENTED HABITAT LINKS
 
 IMPORTANT:
 - Main text/content is concentrated in SECTIONS 09–13.
@@ -20728,7 +20728,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   }
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xffd9ce, 0.012);
+  scene.fog = new THREE.FogExp2(0xe4e8ef, 0.012);
 
   const camera = new THREE.OrthographicCamera(-10,10,10,-10,0.1,120);
   camera.position.set(18.6,15.8,21.8);
@@ -20774,9 +20774,9 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   controls.target.set(.35,1.45,.20);
   controls.update();
 
-  scene.add(new THREE.HemisphereLight(0xfff0f4,0x9e8563,2.05));
+  scene.add(new THREE.HemisphereLight(0xeaf5ff,0x9e8563,2.05));
   const keyLight = new THREE.DirectionalLight(0xffebd3,2.45); keyLight.position.set(7,15,9); keyLight.castShadow=!initialMobile; scene.add(keyLight);
-  const cyanLight = new THREE.PointLight(0xffe6f0,6,30,2); cyanLight.position.set(-6,9,5); scene.add(cyanLight);
+  const cyanLight = new THREE.PointLight(0xe0f2ff,6,30,2); cyanLight.position.set(-6,9,5); scene.add(cyanLight);
   const magentaLight = new THREE.PointLight(0xffdfb9,4,24,2); magentaLight.position.set(5,11,-5); scene.add(magentaLight);
 
   const islandWorld = new THREE.Group();
@@ -21597,7 +21597,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   platformGroups.get('skills')?.add(discoGroup);
 
   /* Open navigation grid sits well below the islands, leaving visible air gaps. */
-  const grid=new THREE.GridHelper(34,34,0xc59491,0xd5aaa1);
+  const grid=new THREE.GridHelper(34,34,0xa7b8c5,0xb7c5d0);
   grid.position.y=-3.85;
   grid.material.transparent=true;
   grid.material.opacity=.18;
@@ -22127,12 +22127,12 @@ light-blue Maps · Models · Visuals island to remove the overlap.
 </script>
 
 
-<style id="v66-cotton-candy-sunset">
-/* SECTION 20 — COTTON CANDY SUNSET THEME (final visual overrides).
+<style id="v67-blue-hour-sunset">
+/* SECTION 20 — SATURATED BLUE HOUR SUNSET THEME (final visual overrides).
    Existing case-study chart/map palettes are intentionally left untouched.
    Edit --sunset-* colors below to customize the sunset sky. The original light cards and case studies remain unchanged. */
 :root {
-  --sunset-pink:#f7bbd9; --sunset-blush:#fbd2db; --sunset-peach:#ffd5bc; --sunset-orange:#ffdfaa; --sunset-cream:#fff0dc;
+  --sunset-sky:#98d4ff; --sunset-blue:#77bfff; --sunset-deep-blue:#4b6fb8; --sunset-pink:#e9bfd0; --sunset-blush:#d9d9ea; --sunset-peach:#f6d8ca; --sunset-orange:#ffd29a; --sunset-cream:#fff0dc;
   --v28-bg:var(--sunset-blush); --v28-panel:#ffffffed; --v28-line:#b5d4d2;
   --v28-text:#24483d; --v28-muted:#526e65; --v28-mint:#246a45; --v28-cyan:#18738a;
   --day-ink:#24483d; --day-muted:#526e65; --day-accent:#246a45;
@@ -22140,14 +22140,29 @@ light-blue Maps · Models · Visuals island to remove the overlap.
 }
 html, body {background:var(--sunset-blush) !important;}
 .voxel-app {
-  background:radial-gradient(ellipse at 83% 12%,var(--sunset-orange) 0%,transparent 44%),
-    radial-gradient(ellipse at 12% 0%,var(--sunset-pink) 0%,transparent 57%),
-    radial-gradient(ellipse at 8% 100%,var(--sunset-cream) 0%,transparent 58%),
-    linear-gradient(155deg,var(--sunset-blush) 0%,var(--sunset-peach) 58%,var(--sunset-blush) 100%) !important;
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--sunset-sky) 90%, white) 0%, transparent 48%),
+    radial-gradient(ellipse at 18% 10%, var(--sunset-blue) 0%, transparent 44%),
+    radial-gradient(ellipse at 92% 0%, var(--sunset-orange) 0%, transparent 46%),
+    radial-gradient(ellipse at 82% 82%, color-mix(in srgb, var(--sunset-deep-blue) 72%, white) 0%, transparent 44%),
+    radial-gradient(ellipse at 54% 22%, var(--sunset-pink) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 100%, var(--sunset-cream) 0%, transparent 46%),
+    linear-gradient(140deg, var(--sunset-sky) 0%, var(--sunset-blue) 18%, var(--sunset-blush) 44%, var(--sunset-peach) 72%, var(--sunset-orange) 100%) !important;
   color:var(--day-ink);
 }
-.voxel-app::before {opacity:.12;background-image:radial-gradient(circle,#bf879b 0 1px,transparent 1.4px);background-size:58px 58px;}
-.voxel-canvas-wrap {background:transparent !important;border-color:rgba(184,124,124,.12) !important;}
+.voxel-app::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(27,49,104,.05) 0%, rgba(27,49,104,0) 35%),
+    radial-gradient(ellipse at 85% 88%, rgba(59,88,156,.16) 0%, rgba(59,88,156,0) 40%);
+  z-index:0;
+}
+.voxel-app > * {position:relative; z-index:1;}
+.voxel-app::before {opacity:.13;background-image:radial-gradient(circle,#89a8c8 0 1px,transparent 1.4px);background-size:58px 58px;}
+.voxel-canvas-wrap {background:transparent !important;border-color:rgba(100,135,180,.14) !important;}
 .voxel-brand,.voxel-brand:hover,.voxel-brand:focus-visible {
   background:linear-gradient(135deg,#fffffff2,#f5fbf2e8) !important;
   border:1px solid var(--day-line) !important; color:var(--day-ink) !important;
