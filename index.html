@@ -29,7 +29,7 @@ SECTION 16  = LIGHTBOX JAVASCRIPT
 SECTION 17  = CONSERVATION CASE STUDY
 SECTION 18  = URBAN-HEAT CASE STUDY
 SECTION 19  = GLOBAL EVENTS / UTILITIES
-SECTION 20  = LIVING EARTH DAYLIGHT THEME / FRAGMENTED HABITAT LINKS
+SECTION 20  = COTTON CANDY SUNSET THEME / FRAGMENTED HABITAT LINKS
 
 IMPORTANT:
 - Main text/content is concentrated in SECTIONS 09–13.
@@ -20728,7 +20728,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   }
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xd9eff8, 0.012);
+  scene.fog = new THREE.FogExp2(0xffd9ce, 0.012);
 
   const camera = new THREE.OrthographicCamera(-10,10,10,-10,0.1,120);
   camera.position.set(18.6,15.8,21.8);
@@ -20774,10 +20774,10 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   controls.target.set(.35,1.45,.20);
   controls.update();
 
-  scene.add(new THREE.HemisphereLight(0xf2faff,0x9e8563,2.05));
-  const keyLight = new THREE.DirectionalLight(0xfff1d6,2.45); keyLight.position.set(7,15,9); keyLight.castShadow=!initialMobile; scene.add(keyLight);
-  const cyanLight = new THREE.PointLight(0xe3f5ff,6,30,2); cyanLight.position.set(-6,9,5); scene.add(cyanLight);
-  const magentaLight = new THREE.PointLight(0xffe6b5,4,24,2); magentaLight.position.set(5,11,-5); scene.add(magentaLight);
+  scene.add(new THREE.HemisphereLight(0xfff0f4,0x9e8563,2.05));
+  const keyLight = new THREE.DirectionalLight(0xffebd3,2.45); keyLight.position.set(7,15,9); keyLight.castShadow=!initialMobile; scene.add(keyLight);
+  const cyanLight = new THREE.PointLight(0xffe6f0,6,30,2); cyanLight.position.set(-6,9,5); scene.add(cyanLight);
+  const magentaLight = new THREE.PointLight(0xffdfb9,4,24,2); magentaLight.position.set(5,11,-5); scene.add(magentaLight);
 
   const islandWorld = new THREE.Group();
   islandWorld.position.set(window.innerWidth<=800?0:1.8,0,0);
@@ -21597,7 +21597,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   platformGroups.get('skills')?.add(discoGroup);
 
   /* Open navigation grid sits well below the islands, leaving visible air gaps. */
-  const grid=new THREE.GridHelper(34,34,0x7ca9a5,0x9ac7ca);
+  const grid=new THREE.GridHelper(34,34,0xc59491,0xd5aaa1);
   grid.position.y=-3.85;
   grid.material.transparent=true;
   grid.material.opacity=.18;
@@ -22127,25 +22127,27 @@ light-blue Maps · Models · Visuals island to remove the overlap.
 </script>
 
 
-<style id="v65-living-earth-daylight">
-/* SECTION 20 — LIVING EARTH DAYLIGHT THEME (final visual overrides).
+<style id="v66-cotton-candy-sunset">
+/* SECTION 20 — COTTON CANDY SUNSET THEME (final visual overrides).
    Existing case-study chart/map palettes are intentionally left untouched.
-   Edit the colors below to customize the daylight UI. */
+   Edit --sunset-* colors below to customize the sunset sky. The original light cards and case studies remain unchanged. */
 :root {
-  --v28-bg:#d9eff8; --v28-panel:#ffffffed; --v28-line:#b5d4d2;
+  --sunset-pink:#f7bbd9; --sunset-blush:#fbd2db; --sunset-peach:#ffd5bc; --sunset-orange:#ffdfaa; --sunset-cream:#fff0dc;
+  --v28-bg:var(--sunset-blush); --v28-panel:#ffffffed; --v28-line:#b5d4d2;
   --v28-text:#24483d; --v28-muted:#526e65; --v28-mint:#246a45; --v28-cyan:#18738a;
   --day-ink:#24483d; --day-muted:#526e65; --day-accent:#246a45;
   --day-line:#c5ded8; --day-card:#fffffff0; --day-shadow:0 12px 32px rgba(47,89,86,.12);
 }
-body {background:#d9eff8 !important;}
+html, body {background:var(--sunset-blush) !important;}
 .voxel-app {
-  background:radial-gradient(ellipse at 82% 7%,#fff4cf 0%,transparent 34%),
-    radial-gradient(ellipse at 15% 82%,#edf5df 0%,transparent 48%),
-    linear-gradient(165deg,#c6e7f6 0%,#e1f3f7 54%,#f2f8ed 100%) !important;
+  background:radial-gradient(ellipse at 83% 12%,var(--sunset-orange) 0%,transparent 44%),
+    radial-gradient(ellipse at 12% 0%,var(--sunset-pink) 0%,transparent 57%),
+    radial-gradient(ellipse at 8% 100%,var(--sunset-cream) 0%,transparent 58%),
+    linear-gradient(155deg,var(--sunset-blush) 0%,var(--sunset-peach) 58%,var(--sunset-blush) 100%) !important;
   color:var(--day-ink);
 }
-.voxel-app::before {opacity:.20;background-image:radial-gradient(circle,#639eac 0 1px,transparent 1.4px);background-size:58px 58px;}
-.voxel-canvas-wrap {background:transparent !important;border-color:rgba(72,133,143,.16) !important;}
+.voxel-app::before {opacity:.12;background-image:radial-gradient(circle,#bf879b 0 1px,transparent 1.4px);background-size:58px 58px;}
+.voxel-canvas-wrap {background:transparent !important;border-color:rgba(184,124,124,.12) !important;}
 .voxel-brand,.voxel-brand:hover,.voxel-brand:focus-visible {
   background:linear-gradient(135deg,#fffffff2,#f5fbf2e8) !important;
   border:1px solid var(--day-line) !important; color:var(--day-ink) !important;
@@ -22210,7 +22212,7 @@ body {background:#d9eff8 !important;}
 .fragmented-preview svg {width:100%;height:100%;max-height:195px;}
 @media(min-width:801px){.voxel-section-key {top:clamp(242px,35vh,335px) !important;gap:6px;opacity:1;}.voxel-key-button {padding:7px 10px;}.voxel-featured-grid {grid-template-columns:repeat(4,minmax(0,1fr)) !important;}}
 @media(min-width:801px) and (max-height:740px){.voxel-section-key {top:235px !important;gap:4px;}.voxel-key-button {padding:5px 8px;}.voxel-key-copy small {display:none;}.voxel-brand {padding:12px 15px;}.voxel-brand p {margin-top:9px;}.voxel-brand-open {margin-top:8px;}}
-@media(max-width:800px){.voxel-featured-grid {grid-template-columns:1fr !important;}.voxel-key-button.game-link {min-height:48px;}.voxel-canvas-wrap {background:linear-gradient(180deg,#d5edf6,#edf6e9) !important;}}
+@media(max-width:800px){.voxel-featured-grid {grid-template-columns:1fr !important;}.voxel-key-button.game-link {min-height:48px;}.voxel-canvas-wrap {background:transparent !important;}}
 
 /* Match specificity of legacy performance and pixel-theme rules. */
 #voxelPortfolioHome .voxel-key-button {background:#fffffff0 !important;}
