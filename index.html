@@ -5,7 +5,7 @@
 GITHUB QUICK EDIT MAP
 =========================================================
 This is the COMPLETE single-file portfolio.
-Version: V68 — mobile, tablet and landscape compatibility; original V67 sunset theme.
+Version: V69 — sun/moon theme toggle, starry night, mobile/tablet compatibility.
 
 HOW TO EDIT IN GITHUB:
 Use Ctrl+F / Find and search for the SECTION names below.
@@ -30,6 +30,8 @@ SECTION 17  = CONSERVATION CASE STUDY
 SECTION 18  = URBAN-HEAT CASE STUDY
 SECTION 19  = GLOBAL EVENTS / UTILITIES
 SECTION 20  = BLUE HOUR SUNSET THEME / FRAGMENTED HABITAT LINKS
+SECTION 21  = MOBILE / TABLET ACCESSIBILITY
+SECTION 22  = SUN / MOON THEME AND STARRY NIGHT
 SECTION 21  = TOUCH / TABLET / LANDSCAPE ACCESSIBILITY
 
 IMPORTANT:
@@ -39,6 +41,9 @@ IMPORTANT:
 ========================================================= -->
 
 <head>
+<script id="v69-theme-init">
+try { if (localStorage.getItem('portfolio-color-theme') === 'night') document.documentElement.dataset.portfolioTheme = 'night'; } catch (_) {}
+</script>
 
 <meta charset="UTF-8">
 
@@ -13305,6 +13310,10 @@ Drag to orbit the archipelago, wheel/pinch to zoom, and click an island to open 
       <button class="voxel-control" type="button" disabled data-voxel-action="zoom-in" aria-label="Zoom in">+</button>
       <button class="voxel-control" type="button" disabled data-voxel-action="zoom-out" aria-label="Zoom out">−</button>
       <button class="voxel-control reset" type="button" disabled data-voxel-action="reset" aria-label="Reset 3D view">Reset view</button>
+      <button class="voxel-control theme-toggle" id="portfolioThemeToggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to night mode">
+        <svg class="theme-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A8.8 8.8 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/><path d="M17 3v4m-2-2h4m2 2v3m-1.5-1.5h3"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/></svg>
+      </button>
     </div>
 
     <p class="mobile-island-help">Drag the islands to rotate · pinch to zoom · tap an island to open it. Scroll the page outside the 3D view.</p>
@@ -20804,7 +20813,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   controls.target.set(.35,1.45,.20);
   controls.update();
 
-  scene.add(new THREE.HemisphereLight(0xeaf5ff,0x9e8563,2.05));
+  const skyLight = new THREE.HemisphereLight(0xeaf5ff,0x9e8563,2.05); scene.add(skyLight);
   const keyLight = new THREE.DirectionalLight(0xffebd3,2.45); keyLight.position.set(7,15,9); keyLight.castShadow=!initialMobile; scene.add(keyLight);
   const cyanLight = new THREE.PointLight(0xe0f2ff,6,30,2); cyanLight.position.set(-6,9,5); scene.add(cyanLight);
   const magentaLight = new THREE.PointLight(0xffdfb9,4,24,2); magentaLight.position.set(5,11,-5); scene.add(magentaLight);
@@ -21633,6 +21642,25 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   grid.material.opacity=.18;
   scene.add(grid);
 
+  // V69 — moonlit islands; keep material colors and all interaction logic unchanged.
+  function applyHomeLighting(){
+    const night = document.documentElement.dataset.portfolioTheme === 'night';
+    scene.fog.color.setHex(night ? 0x101d36 : 0xe4e8ef);
+    skyLight.color.setHex(night ? 0xc4dcff : 0xeaf5ff);
+    skyLight.groundColor.setHex(night ? 0x5b607e : 0x9e8563);
+    skyLight.intensity = night ? 1.65 : 2.05;
+    keyLight.color.setHex(night ? 0xc9dcff : 0xffebd3);
+    keyLight.intensity = night ? 1.65 : 2.45;
+    cyanLight.color.setHex(night ? 0x8fbfff : 0xe0f2ff);
+    cyanLight.intensity = night ? 4.5 : 6;
+    magentaLight.color.setHex(night ? 0xc1a5ff : 0xffdfb9);
+    magentaLight.intensity = night ? 2.7 : 4;
+    grid.material.opacity = night ? .10 : .18;
+  }
+  applyHomeLighting();
+  window.addEventListener('portfolio:theme-change', applyHomeLighting);
+
+
   /* Low-poly voxel clouds and mist between islands. */
   const clouds=[];
   const cloudGeo=new THREE.IcosahedronGeometry(1,1);
@@ -22339,6 +22367,101 @@ html, body {background:var(--sunset-blush) !important;}
   .expansion:not(.case-study-active) .expanded-copy-column > .detached-floor-stage {height:140px !important;}
 }
 </style>
+
+
+<style id="v69-sun-moon-theme">
+/* SECTION 22 — SUN / MOON THEME. Day keeps the original V67 sunset.
+   Night changes the site surfaces but preserves scientific maps, charts and case-study palettes. */
+#voxelPortfolioHome .theme-toggle {display:inline-grid;place-items:center;padding:0;flex:0 0 44px;width:44px;min-width:44px;height:44px;touch-action:manipulation;}
+.theme-toggle svg {pointer-events:none;display:block;}
+#portfolioThemeToggle .theme-sun {display:none;}
+html[data-portfolio-theme="night"] #portfolioThemeToggle .theme-sun {display:block;color:#ffd68f;}
+html[data-portfolio-theme="night"] #portfolioThemeToggle .theme-moon {display:none;}
+@media (max-width:360px) {
+  #voxelStage .voxel-controls {max-width:100% !important;gap:5px !important;}
+}
+html[data-portfolio-theme="night"] {
+  --night-bg:#101c33;--night-card:#182940;--night-hover:#223950;--night-line:#3d5670;
+  --day-ink:#eef5ff;--day-muted:#becfdf;--day-accent:#a3e6c7;--day-line:var(--night-line);
+  --day-card:var(--night-card);--day-shadow:0 10px 30px #0005;
+  --v28-bg:var(--night-bg);--v28-panel:var(--night-card);--v28-line:var(--night-line);
+  --v28-text:var(--day-ink);--v28-muted:var(--day-muted);--v28-mint:var(--day-accent);--v28-cyan:#9bddf4;
+  background:var(--night-bg) !important;
+}
+html[data-portfolio-theme="night"] body {background:var(--night-bg) !important;color:var(--day-ink);}
+html[data-portfolio-theme="night"] .voxel-app {
+  background:radial-gradient(ellipse at 75% 17%,#344577 0%,transparent 45%),radial-gradient(ellipse at 12% 88%,#2c365c 0%,transparent 55%),linear-gradient(150deg,#081226 0%,#14223e 50%,#1b2542 100%) !important;
+}
+html[data-portfolio-theme="night"] .voxel-app::before {
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22700%22%20viewBox%3D%220%200%201000%20700%22%20fill%3D%22%23e6efff%22%3E%3Ccircle%20cx%3D%22684.2%22%20cy%3D%2267.1%22%20r%3D%220.8%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%22344.6%22%20cy%3D%22643.9%22%20r%3D%221.5%22%20opacity%3D%220.53%22%2F%3E%3Ccircle%20cx%3D%22828.8%22%20cy%3D%22396.9%22%20r%3D%221.5%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22548.2%22%20cy%3D%22308.2%22%20r%3D%221.15%22%20opacity%3D%220.90%22%2F%3E%3Ccircle%20cx%3D%2264.3%22%20cy%3D%22200.3%22%20r%3D%220.8%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22310.1%22%20cy%3D%22485.6%22%20r%3D%221.5%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22103.3%22%20cy%3D%22271.1%22%20r%3D%221.5%22%20opacity%3D%220.73%22%2F%3E%3Ccircle%20cx%3D%22262.2%22%20cy%3D%22559.3%22%20r%3D%221.5%22%20opacity%3D%220.50%22%2F%3E%3Ccircle%20cx%3D%2240.7%22%20cy%3D%2265.6%22%20r%3D%220.65%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22895.6%22%20cy%3D%22191.4%22%20r%3D%221.15%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%2280.5%22%20cy%3D%22229.9%22%20r%3D%221%22%20opacity%3D%220.86%22%2F%3E%3Ccircle%20cx%3D%22518.4%22%20cy%3D%2223.4%22%20r%3D%220.65%22%20opacity%3D%220.73%22%2F%3E%3Ccircle%20cx%3D%22306.8%22%20cy%3D%22637.4%22%20r%3D%221%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22488.5%22%20cy%3D%22451.3%22%20r%3D%221.15%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22533.1%22%20cy%3D%22651.2%22%20r%3D%221.15%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22273.3%22%20cy%3D%22339.4%22%20r%3D%221.15%22%20opacity%3D%220.43%22%2F%3E%3Ccircle%20cx%3D%22563.1%22%20cy%3D%22372.8%22%20r%3D%221.5%22%20opacity%3D%220.63%22%2F%3E%3Ccircle%20cx%3D%2256.0%22%20cy%3D%22554.3%22%20r%3D%221.15%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22689.6%22%20cy%3D%22345.4%22%20r%3D%220.8%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22815.7%22%20cy%3D%22530.8%22%20r%3D%221.15%22%20opacity%3D%220.50%22%2F%3E%3Ccircle%20cx%3D%22921.7%22%20cy%3D%22436.0%22%20r%3D%221.15%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22284.7%22%20cy%3D%22383.0%22%20r%3D%220.65%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22449.0%22%20cy%3D%22648.1%22%20r%3D%221.5%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22794.6%22%20cy%3D%2257.9%22%20r%3D%221.15%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22937.8%22%20cy%3D%22527.9%22%20r%3D%221.5%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%22683.7%22%20cy%3D%22661.8%22%20r%3D%221.15%22%20opacity%3D%220.74%22%2F%3E%3Ccircle%20cx%3D%22982.5%22%20cy%3D%22340.1%22%20r%3D%221.5%22%20opacity%3D%220.71%22%2F%3E%3Ccircle%20cx%3D%22854.8%22%20cy%3D%22237.6%22%20r%3D%221.15%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%22253.8%22%20cy%3D%22546.4%22%20r%3D%220.8%22%20opacity%3D%220.77%22%2F%3E%3Ccircle%20cx%3D%2251.2%22%20cy%3D%22109.5%22%20r%3D%221%22%20opacity%3D%220.26%22%2F%3E%3Ccircle%20cx%3D%22928.8%22%20cy%3D%22448.6%22%20r%3D%220.8%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%22110.7%22%20cy%3D%22624.3%22%20r%3D%220.8%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22574.2%22%20cy%3D%223.7%22%20r%3D%220.65%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%22570.9%22%20cy%3D%228.7%22%20r%3D%221.5%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22575.5%22%20cy%3D%22218.6%22%20r%3D%221.15%22%20opacity%3D%220.73%22%2F%3E%3Ccircle%20cx%3D%22478.4%22%20cy%3D%22462.3%22%20r%3D%221.5%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22574.2%22%20cy%3D%2229.0%22%20r%3D%220.8%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22667.1%22%20cy%3D%22581.2%22%20r%3D%221.5%22%20opacity%3D%220.89%22%2F%3E%3Ccircle%20cx%3D%22459.0%22%20cy%3D%22271.4%22%20r%3D%221%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%2254.1%22%20cy%3D%2297.4%22%20r%3D%221%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22362.4%22%20cy%3D%22562.8%22%20r%3D%221.15%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%22337.8%22%20cy%3D%22290.3%22%20r%3D%220.8%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%22925.3%22%20cy%3D%22471.3%22%20r%3D%221%22%20opacity%3D%220.83%22%2F%3E%3Ccircle%20cx%3D%22372.2%22%20cy%3D%22457.3%22%20r%3D%220.65%22%20opacity%3D%220.37%22%2F%3E%3Ccircle%20cx%3D%22754.6%22%20cy%3D%22177.9%22%20r%3D%220.65%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%22711.9%22%20cy%3D%22124.3%22%20r%3D%221.15%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22636.4%22%20cy%3D%2299.6%22%20r%3D%221.15%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%22944.2%22%20cy%3D%22249.1%22%20r%3D%220.8%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22505.0%22%20cy%3D%22217.7%22%20r%3D%221%22%20opacity%3D%220.60%22%2F%3E%3Ccircle%20cx%3D%22985.4%22%20cy%3D%22309.8%22%20r%3D%220.8%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22444.4%22%20cy%3D%22182.8%22%20r%3D%221.5%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%22231.2%22%20cy%3D%22312.0%22%20r%3D%220.65%22%20opacity%3D%220.43%22%2F%3E%3Ccircle%20cx%3D%22548.5%22%20cy%3D%22303.1%22%20r%3D%220.65%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22804.3%22%20cy%3D%22448.1%22%20r%3D%221%22%20opacity%3D%220.87%22%2F%3E%3Ccircle%20cx%3D%22467.6%22%20cy%3D%22541.8%22%20r%3D%221%22%20opacity%3D%220.86%22%2F%3E%3Ccircle%20cx%3D%2238.9%22%20cy%3D%2276.4%22%20r%3D%221.15%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%22288.3%22%20cy%3D%22659.5%22%20r%3D%221%22%20opacity%3D%220.60%22%2F%3E%3Ccircle%20cx%3D%22622.4%22%20cy%3D%22561.7%22%20r%3D%221.15%22%20opacity%3D%220.86%22%2F%3E%3Ccircle%20cx%3D%2213.2%22%20cy%3D%22555.6%22%20r%3D%221.5%22%20opacity%3D%220.43%22%2F%3E%3Ccircle%20cx%3D%22451.6%22%20cy%3D%22699.1%22%20r%3D%220.65%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22156.3%22%20cy%3D%22192.1%22%20r%3D%221.5%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22400.4%22%20cy%3D%22654.1%22%20r%3D%220.8%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%22354.2%22%20cy%3D%22666.7%22%20r%3D%220.65%22%20opacity%3D%220.84%22%2F%3E%3Ccircle%20cx%3D%22602.7%22%20cy%3D%226.0%22%20r%3D%220.65%22%20opacity%3D%220.53%22%2F%3E%3Ccircle%20cx%3D%22192.5%22%20cy%3D%22243.0%22%20r%3D%221.5%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22399.7%22%20cy%3D%22175.0%22%20r%3D%220.65%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22345.3%22%20cy%3D%22179.6%22%20r%3D%220.65%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%22230.0%22%20cy%3D%22478.4%22%20r%3D%220.8%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22277.0%22%20cy%3D%22338.6%22%20r%3D%221%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%22292.5%22%20cy%3D%22169.2%22%20r%3D%220.8%22%20opacity%3D%220.85%22%2F%3E%3Ccircle%20cx%3D%22690.3%22%20cy%3D%22505.0%22%20r%3D%221.15%22%20opacity%3D%220.81%22%2F%3E%3Ccircle%20cx%3D%22999.0%22%20cy%3D%22263.9%22%20r%3D%221%22%20opacity%3D%220.77%22%2F%3E%3Ccircle%20cx%3D%22681.0%22%20cy%3D%22256.1%22%20r%3D%220.65%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%22544.1%22%20cy%3D%2251.7%22%20r%3D%221.15%22%20opacity%3D%220.87%22%2F%3E%3Ccircle%20cx%3D%22298.8%22%20cy%3D%22627.1%22%20r%3D%220.65%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%22507.8%22%20cy%3D%22400.1%22%20r%3D%221.15%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%2268.0%22%20cy%3D%22134.2%22%20r%3D%221.5%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22579.8%22%20cy%3D%22386.0%22%20r%3D%221%22%20opacity%3D%220.83%22%2F%3E%3Ccircle%20cx%3D%22896.3%22%20cy%3D%22136.4%22%20r%3D%220.8%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%2295.9%22%20cy%3D%2268.8%22%20r%3D%221%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22935.1%22%20cy%3D%22366.6%22%20r%3D%221%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%22634.6%22%20cy%3D%22620.2%22%20r%3D%220.8%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22506.6%22%20cy%3D%22529.9%22%20r%3D%220.8%22%20opacity%3D%220.80%22%2F%3E%3Ccircle%20cx%3D%22579.0%22%20cy%3D%22397.1%22%20r%3D%221%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22513.9%22%20cy%3D%22129.6%22%20r%3D%220.8%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22842.8%22%20cy%3D%22420.1%22%20r%3D%221.15%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22842.2%22%20cy%3D%22687.2%22%20r%3D%220.8%22%20opacity%3D%220.59%22%2F%3E%3Ccircle%20cx%3D%22696.0%22%20cy%3D%22139.6%22%20r%3D%221%22%20opacity%3D%220.79%22%2F%3E%3Ccircle%20cx%3D%22313.2%22%20cy%3D%22541.5%22%20r%3D%221.15%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22392.0%22%20cy%3D%22335.5%22%20r%3D%221.5%22%20opacity%3D%220.89%22%2F%3E%3Ccircle%20cx%3D%22195.7%22%20cy%3D%22604.7%22%20r%3D%221.15%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22405.1%22%20cy%3D%22240.6%22%20r%3D%221.15%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%22832.1%22%20cy%3D%22265.1%22%20r%3D%220.8%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22369.8%22%20cy%3D%22653.6%22%20r%3D%220.8%22%20opacity%3D%220.59%22%2F%3E%3Ccircle%20cx%3D%22421.3%22%20cy%3D%22382.3%22%20r%3D%221.15%22%20opacity%3D%220.77%22%2F%3E%3Ccircle%20cx%3D%22938.4%22%20cy%3D%22657.9%22%20r%3D%221.5%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%22702.4%22%20cy%3D%22423.3%22%20r%3D%221.5%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22235.6%22%20cy%3D%22455.5%22%20r%3D%221.5%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22624.9%22%20cy%3D%22597.2%22%20r%3D%221.15%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%2244.5%22%20cy%3D%22679.8%22%20r%3D%221%22%20opacity%3D%220.79%22%2F%3E%3Ccircle%20cx%3D%22869.4%22%20cy%3D%22683.2%22%20r%3D%221.15%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%22569.8%22%20cy%3D%22388.5%22%20r%3D%220.8%22%20opacity%3D%220.87%22%2F%3E%3Ccircle%20cx%3D%22973.4%22%20cy%3D%22285.4%22%20r%3D%221.5%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%22209.3%22%20cy%3D%22489.5%22%20r%3D%220.65%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%22722.3%22%20cy%3D%22423.2%22%20r%3D%221.5%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22369.7%22%20cy%3D%22611.6%22%20r%3D%221.15%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22603.1%22%20cy%3D%22107.7%22%20r%3D%221.15%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%22492.4%22%20cy%3D%22244.3%22%20r%3D%221.5%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%2237.3%22%20cy%3D%22386.5%22%20r%3D%221.5%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%22663.0%22%20cy%3D%22533.9%22%20r%3D%220.8%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%2298.2%22%20cy%3D%22233.9%22%20r%3D%221%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22873.1%22%20cy%3D%22519.2%22%20r%3D%221.15%22%20opacity%3D%220.81%22%2F%3E%3Ccircle%20cx%3D%22258.2%22%20cy%3D%22175.5%22%20r%3D%220.8%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22358.9%22%20cy%3D%2214.4%22%20r%3D%221%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22944.8%22%20cy%3D%22342.0%22%20r%3D%221.5%22%20opacity%3D%220.82%22%2F%3E%3Ccircle%20cx%3D%22704.2%22%20cy%3D%22680.1%22%20r%3D%221.15%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%223.2%22%20cy%3D%22289.9%22%20r%3D%221.15%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22566.0%22%20cy%3D%22341.8%22%20r%3D%221.5%22%20opacity%3D%220.29%22%2F%3E%3Ccircle%20cx%3D%22993.5%22%20cy%3D%22323.4%22%20r%3D%221.5%22%20opacity%3D%220.77%22%2F%3E%3Ccircle%20cx%3D%22669.3%22%20cy%3D%22193.6%22%20r%3D%220.8%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22506.8%22%20cy%3D%22662.5%22%20r%3D%221%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22344.9%22%20cy%3D%22100.2%22%20r%3D%221.15%22%20opacity%3D%220.78%22%2F%3E%3Ccircle%20cx%3D%22304.0%22%20cy%3D%22207.7%22%20r%3D%220.65%22%20opacity%3D%220.80%22%2F%3E%3Ccircle%20cx%3D%22978.4%22%20cy%3D%2260.9%22%20r%3D%220.65%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22936.8%22%20cy%3D%22386.7%22%20r%3D%220.8%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22427.3%22%20cy%3D%22296.0%22%20r%3D%221%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22190.6%22%20cy%3D%22368.8%22%20r%3D%221.5%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22282.7%22%20cy%3D%22500.8%22%20r%3D%221.15%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22831.0%22%20cy%3D%22555.5%22%20r%3D%220.65%22%20opacity%3D%220.73%22%2F%3E%3Ccircle%20cx%3D%22957.5%22%20cy%3D%22437.1%22%20r%3D%221%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22268.0%22%20cy%3D%22384.2%22%20r%3D%221.5%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%2240.4%22%20cy%3D%22145.8%22%20r%3D%220.8%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22181.6%22%20cy%3D%22666.5%22%20r%3D%221.5%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22606.2%22%20cy%3D%22530.6%22%20r%3D%220.8%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%22669.6%22%20cy%3D%22614.9%22%20r%3D%220.8%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%22671.5%22%20cy%3D%2239.0%22%20r%3D%220.8%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22917.1%22%20cy%3D%22351.0%22%20r%3D%221%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22768.0%22%20cy%3D%22164.8%22%20r%3D%220.8%22%20opacity%3D%220.73%22%2F%3E%3Ccircle%20cx%3D%22325.4%22%20cy%3D%22614.4%22%20r%3D%220.65%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22227.1%22%20cy%3D%22467.4%22%20r%3D%221%22%20opacity%3D%220.79%22%2F%3E%3Ccircle%20cx%3D%22828.8%22%20cy%3D%2267.7%22%20r%3D%220.8%22%20opacity%3D%220.79%22%2F%3E%3Ccircle%20cx%3D%22826.3%22%20cy%3D%22569.5%22%20r%3D%221.5%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%22449.8%22%20cy%3D%22247.7%22%20r%3D%220.8%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22832.6%22%20cy%3D%22404.5%22%20r%3D%220.65%22%20opacity%3D%220.37%22%2F%3E%3Ccircle%20cx%3D%22937.2%22%20cy%3D%22525.4%22%20r%3D%221.5%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%22837.0%22%20cy%3D%22106.4%22%20r%3D%221.15%22%20opacity%3D%220.84%22%2F%3E%3Ccircle%20cx%3D%22196.8%22%20cy%3D%22313.3%22%20r%3D%221%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22505.4%22%20cy%3D%22678.1%22%20r%3D%220.8%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%2277.5%22%20cy%3D%22365.0%22%20r%3D%220.65%22%20opacity%3D%220.71%22%2F%3E%3Ccircle%20cx%3D%22979.3%22%20cy%3D%22363.8%22%20r%3D%220.65%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%22211.7%22%20cy%3D%22566.1%22%20r%3D%221.15%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%22307.7%22%20cy%3D%2219.2%22%20r%3D%221.15%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22807.6%22%20cy%3D%22189.4%22%20r%3D%221.5%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22278.1%22%20cy%3D%22617.5%22%20r%3D%221.5%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22551.5%22%20cy%3D%22685.0%22%20r%3D%221%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2269.4%22%20cy%3D%228.1%22%20r%3D%221%22%20opacity%3D%220.87%22%2F%3E%3Ccircle%20cx%3D%22614.3%22%20cy%3D%22220.7%22%20r%3D%221%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22673.7%22%20cy%3D%22195.3%22%20r%3D%221.5%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%22857.5%22%20cy%3D%22285.1%22%20r%3D%221%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22517.7%22%20cy%3D%22695.1%22%20r%3D%220.8%22%20opacity%3D%220.62%22%2F%3E%3Ccircle%20cx%3D%22790.6%22%20cy%3D%22245.3%22%20r%3D%221.15%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22375.8%22%20cy%3D%22252.8%22%20r%3D%220.8%22%20opacity%3D%220.60%22%2F%3E%3Ccircle%20cx%3D%22926.5%22%20cy%3D%2273.7%22%20r%3D%221.5%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22761.4%22%20cy%3D%22665.9%22%20r%3D%221.5%22%20opacity%3D%220.88%22%2F%3E%3Ccircle%20cx%3D%22945.0%22%20cy%3D%22496.4%22%20r%3D%220.65%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22744.3%22%20cy%3D%22550.0%22%20r%3D%220.8%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22938.9%22%20cy%3D%22384.4%22%20r%3D%221.5%22%20opacity%3D%220.73%22%2F%3E%3Ccircle%20cx%3D%22631.8%22%20cy%3D%22402.1%22%20r%3D%221%22%20opacity%3D%220.80%22%2F%3E%3Ccircle%20cx%3D%22656.2%22%20cy%3D%22487.6%22%20r%3D%221%22%20opacity%3D%220.72%22%2F%3E%3Ccircle%20cx%3D%22415.5%22%20cy%3D%22452.6%22%20r%3D%220.65%22%20opacity%3D%220.63%22%2F%3E%3Ccircle%20cx%3D%2222.3%22%20cy%3D%22451.5%22%20r%3D%220.65%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%2268.1%22%20cy%3D%227.4%22%20r%3D%220.8%22%20opacity%3D%220.75%22%2F%3E%3Ccircle%20cx%3D%22220.5%22%20cy%3D%22515.7%22%20r%3D%221.15%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22469.6%22%20cy%3D%22196.2%22%20r%3D%221.5%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%22223.8%22%20cy%3D%22106.2%22%20r%3D%220.65%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%22442.6%22%20cy%3D%22672.9%22%20r%3D%221%22%20opacity%3D%220.80%22%2F%3E%3Ccircle%20cx%3D%22637.4%22%20cy%3D%22432.9%22%20r%3D%220.8%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22788.8%22%20cy%3D%22132.9%22%20r%3D%221.5%22%20opacity%3D%220.87%22%2F%3E%3Ccircle%20cx%3D%2221.5%22%20cy%3D%22225.9%22%20r%3D%221.5%22%20opacity%3D%220.79%22%2F%3E%3Ccircle%20cx%3D%22798.4%22%20cy%3D%22150.7%22%20r%3D%221%22%20opacity%3D%220.34%22%2F%3E%3Cpath%20d%3D%22M118%20165h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M386%2070h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M744%20116h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M871%20370h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M531%20428h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M226%20610h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M655%20580h8m-4%20-4v8%22%20stroke%3D%22%23d7e9ff%22%20stroke-width%3D%22.8%22%20opacity%3D%22.75%22%2F%3E%3C%2Fsvg%3E");background-size:1000px 700px;background-repeat:repeat;
+  opacity:.95;mask-image:none;-webkit-mask-image:none;
+}
+html[data-portfolio-theme="night"] .voxel-app::after {background:radial-gradient(ellipse at 76% 10%,#b1c8ff14,transparent 40%);}
+html[data-portfolio-theme="night"] .voxel-canvas-wrap {border-color:#617b9c33 !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome :is(.voxel-brand,.voxel-key-button,.voxel-controls,.voxel-help,.voxel-loading) {
+  background:#182940f5 !important;border-color:var(--night-line) !important;color:var(--day-ink) !important;box-shadow:var(--day-shadow) !important;
+}
+html[data-portfolio-theme="night"] #voxelPortfolioHome :is(.voxel-brand,.voxel-key-button,.voxel-control):hover {background:var(--night-hover) !important;border-color:#91b7c8 !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome .voxel-key-button:focus-visible {background:var(--night-hover) !important;outline-color:#a3e6c7 !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome .voxel-key-button.game-link {background:#233d38 !important;border-color:#608e73 !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome .voxel-key-button.game-link:hover {background:#305246 !important;}
+html[data-portfolio-theme="night"] .voxel-key-num {background:#30465a !important;color:#d6edf8 !important;}
+html[data-portfolio-theme="night"] .voxel-key-arrow {color:#b3deef !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome .voxel-control {background:#22374e !important;color:var(--day-ink) !important;border-color:#48627b !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome .voxel-control:hover {background:#304961 !important;}
+html[data-portfolio-theme="night"] .voxel-control-divider {background:var(--night-line) !important;}
+html[data-portfolio-theme="night"] .voxel-grid-joystick::before {background:radial-gradient(ellipse,#46786e,#264d49 60%,#173f39 75%) !important;border-color:#81cbb4 !important;}
+html[data-portfolio-theme="night"] #voxelStage .mobile-island-help {color:var(--day-muted);}
+html[data-portfolio-theme="night"] .voxel-load-error {color:#ffd2bd !important;}
+html[data-portfolio-theme="night"] :is(.voxel-featured-backdrop,.voxel-contact-backdrop,.expansion-backdrop) {background:#020914b8 !important;}
+html[data-portfolio-theme="night"] :is(.voxel-featured-card,.voxel-contact-card) {background:#14243a !important;border-color:var(--night-line) !important;box-shadow:0 24px 80px #0007 !important;}
+html[data-portfolio-theme="night"] :is(.voxel-featured-link,.voxel-contact-row) {background:var(--night-card) !important;border-color:var(--night-line) !important;}
+html[data-portfolio-theme="night"] :is(.voxel-featured-link,.voxel-contact-row):hover {background:var(--night-hover) !important;border-color:#91b7c8 !important;}
+html[data-portfolio-theme="night"] :is(.voxel-featured-badge,.voxel-featured-arrow) {color:var(--day-accent) !important;}
+html[data-portfolio-theme="night"] :is(.voxel-featured-close,.voxel-contact-close,.expansion-close) {background:var(--night-card) !important;color:var(--day-ink) !important;border-color:var(--night-line) !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) {
+  --text:var(--day-ink);--muted:var(--day-muted);--muted2:#a5bfd1;--mint:#a3e6c7;--green:#87c9aa;--greenBright:#a3e6c7;--aqua:#9bddf4;--line:var(--night-line);--panel:var(--night-card);--panel2:#223950;--panel3:#2d465e;
+  background:radial-gradient(ellipse at 4% 0%,#263e55,transparent 50%),linear-gradient(130deg,#101d32,#14263a) !important;
+  border-color:var(--night-line) !important;box-shadow:0 28px 85px #0008 !important;
+}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) .expanded-title-shield {background:linear-gradient(180deg,#14263af5,#14263adf 75%,#14263a00) !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) .expanded-header-row::before {background:linear-gradient(90deg,#14263a,#14263a 65%,#14263a00) !important;}
+@media(min-width:1201px){html[data-portfolio-theme="night"] .expansion:not(.case-study-active) .expanded-title-shield {background:linear-gradient(90deg,#14263af5,#14263adf 68%,#14263a00) !important;}}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) :is(.flow-card,.skill-panel-tile,.research-project-card,.contact-card) {background:var(--night-card) !important;border-color:var(--night-line) !important;box-shadow:0 8px 22px #0003 !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) :is(.flow-card.is-center,.flow-card:hover,.research-project-link:hover,.contact-card:hover) {border-color:#81b4c4 !important;box-shadow:0 12px 32px #0005 !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) :is(.mini-card,.flow-card,.skill-panel-tile) .card-label {color:var(--day-accent) !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) :is(.flow-card,.skill-panel-tile,.research-project-card) .tags span,
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) :is(.tags span,.research-project-card .tag,.card-icon) {background:#263e50 !important;border-color:var(--night-line) !important;color:#c6ebdf !important;}
+html[data-portfolio-theme="night"] .expansion-projects:not(.case-study-active) :is(.research-year-toolbar,.research-year-pills) {background:#14243a !important;border-color:var(--night-line) !important;}
+html[data-portfolio-theme="night"] .expansion-projects:not(.case-study-active) .research-year-pills button.active {background:#38675d !important;color:#fff !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) .flow-dot {background:#547187 !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) .flow-dot.active {background:#a3e6c7 !important;}
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) :is(.visual-card .visual-image,.mini-card .mini-image) {background:#16283e !important;border-color:var(--night-line) !important;}
+/* Deliberately preserve the original research visuals and graph backgrounds. */
+html[data-portfolio-theme="night"] .expansion:not(.case-study-active) .mini-card .fragmented-preview {background:#e9f4d8 !important;}
+html[data-portfolio-theme="night"] #voxelPortfolioHome :is(button,a):focus-visible {outline-color:#a3e6c7 !important;}
+</style>
+<script id="v69-theme-toggle-script">
+(() => {
+  const root = document.documentElement;
+  const button = document.getElementById('portfolioThemeToggle');
+  if (!button) return;
+  const isNight = () => root.dataset.portfolioTheme === 'night';
+  function updateButton(){
+    button.setAttribute('aria-pressed', String(isNight()));
+    button.title = isNight() ? 'Switch to day mode' : 'Switch to night mode';
+  }
+  function applyTheme(night){
+    if (night) root.dataset.portfolioTheme = 'night';
+    else delete root.dataset.portfolioTheme;
+    updateButton();
+    try { localStorage.setItem('portfolio-color-theme', night ? 'night' : 'day'); } catch (_) {}
+    window.dispatchEvent(new CustomEvent('portfolio:theme-change', {detail:{night}}));
+  }
+  updateButton();
+  button.addEventListener('click', () => applyTheme(!isNight()));
+})();
+</script>
 
 </body>
 
