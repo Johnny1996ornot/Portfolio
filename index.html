@@ -5,7 +5,7 @@
 GITHUB QUICK EDIT MAP
 =========================================================
 This is the COMPLETE single-file portfolio.
-Version: V69 — sun/moon theme toggle, starry night, mobile/tablet compatibility.
+Version: V70 — living night islands: moon, city lights, fireflies, disco and laptop glow.
 
 HOW TO EDIT IN GITHUB:
 Use Ctrl+F / Find and search for the SECTION names below.
@@ -32,6 +32,7 @@ SECTION 19  = GLOBAL EVENTS / UTILITIES
 SECTION 20  = BLUE HOUR SUNSET THEME / FRAGMENTED HABITAT LINKS
 SECTION 21  = MOBILE / TABLET ACCESSIBILITY
 SECTION 22  = SUN / MOON THEME AND STARRY NIGHT
+SECTION 23  = V70 SELECTIVE 3D NIGHT GLOWS (inside voxel home module)
 SECTION 21  = TOUCH / TABLET / LANDSCAPE ACCESSIBILITY
 
 IMPORTANT:
@@ -20841,6 +20842,67 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   function mark(mesh,key){ mesh.userData.section=key; targets.push(mesh); return mesh; }
   function seeded(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 
+  /* SECTION 23 — V70 selective night lighting. No full-screen bloom pass:
+     a shared soft radial texture makes small, depth-tested 3D light halos.
+     All added sprites are hidden in daylight; original materials are restored. */
+  let nightScene = document.documentElement.dataset.portfolioTheme === 'night';
+  const nightHalos=[], nightEmitters=[], nightLights=[], nightColors=[];
+  const glowCanvas=document.createElement('canvas');
+  glowCanvas.width=glowCanvas.height=128;
+  const glowCtx=glowCanvas.getContext('2d');
+  const glowGradient=glowCtx.createRadialGradient(64,64,0,64,64,64);
+  [[0,.92],[.13,.74],[.30,.40],[.55,.12],[.80,.025],[1,0]].forEach(([stop,alpha])=>glowGradient.addColorStop(stop,`rgba(255,255,255,${alpha})`));
+  glowCtx.fillStyle=glowGradient; glowCtx.fillRect(0,0,128,128);
+  const glowTexture=new THREE.CanvasTexture(glowCanvas);
+  const glowMaterials=new Map();
+  function nightHalo(parent,x,y,z,size,color,opacity,height=size,unique=false){
+    const key=`${color}:${opacity}`;
+    let mat=unique?null:glowMaterials.get(key);
+    if(!mat){
+      mat=new THREE.SpriteMaterial({map:glowTexture,color,opacity,transparent:true,
+        blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});
+      if(!unique)glowMaterials.set(key,mat);
+    }
+    const sprite=new THREE.Sprite(mat);
+    sprite.position.set(x,y,z); sprite.scale.set(size,height,1);
+    sprite.visible=false;
+    sprite.userData.nightHalo=true;
+    parent.add(sprite); nightHalos.push(sprite);
+    return sprite;
+  }
+  function nightEmission(mesh, color, strength){
+    const mat=mesh.material;
+    nightEmitters.push({mat,dayColor:mat.emissive.clone(),dayStrength:mat.emissiveIntensity,color,strength});
+  }
+  function nightLight(light,color,intensity,position=null){
+    nightLights.push({light,dayColor:light.color.clone(),dayIntensity:light.intensity,
+      dayPosition:light.position.clone(),color,intensity,position});
+  }
+  function nightColor(mat,color){nightColors.push({mat,dayColor:mat.color.clone(),color});}
+  function makeMoonTexture(){
+    const c=document.createElement('canvas'); c.width=256;c.height=128;
+    const ctx=c.getContext('2d');ctx.fillStyle='#e5edf7';ctx.fillRect(0,0,256,128);
+    // Broad lunar maria plus small, softly shaded craters; no external asset.
+    for(let i=0;i<24;i++){
+      const x=seeded(i*5+12)*256, y=12+seeded(i*7+51)*104, r=4+seeded(i*11+20)*16;
+      for(const dx of [-256,0,256]){
+        const a=x+dx;
+        const grad=ctx.createRadialGradient(a,y,0,a,y,r);
+        grad.addColorStop(0,'rgba(100,121,151,.35)');grad.addColorStop(.7,'rgba(125,143,169,.20)');grad.addColorStop(1,'rgba(150,166,188,0)');
+        ctx.fillStyle=grad;ctx.fillRect(a-r,y-r,r*2,r*2);
+      }
+    }
+    for(let i=0;i<34;i++){
+      const x=seeded(i*19+72)*256,y=8+seeded(i*13+10)*112,r=1.4+seeded(i*17+18)*4.4;
+      for(const dx of [-256,0,256]){
+        ctx.beginPath();ctx.arc(x+dx,y,r,0,Math.PI*2);ctx.fillStyle='rgba(112,132,159,.21)';ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.8;ctx.stroke();
+      }
+    }
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+  }
+  const moonTexture=makeMoonTexture();
+
   const scrollingTitleBands=[];
 
   function addScrollingTitleBands(parent, meta, index){
@@ -21031,7 +21093,10 @@ light-blue Maps · Models · Visuals island to remove the overlap.
     const core=new THREE.Mesh(new THREE.SphereGeometry(.055,6,4),coreMat);
     const halo=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),haloMat);
     g.add(halo,core);
+    const nightGlow=nightHalo(g,0,0,0,.63,0xd4ff77,.65,.63,true);
+    nightColor(coreMat,0xf3ffae);
     g.userData.firefly={x,z,y,phase,coreMat,haloMat};
+    g.nightGlow=nightGlow;
     parent.add(g);
     fireflies.push(g);
     return g;
@@ -21096,6 +21161,9 @@ light-blue Maps · Models · Visuals island to remove the overlap.
     frontPanel.position.set(.08,1.24,-.274);
     frontPanel.rotation.x=-.10;
     g.add(frontPanel);
+    nightColor(frontMat,0xc4fcff);
+    // Small halo on the lit face; screen still has its original shape.
+    nightHalo(g,.08,1.24,-.255,.98,0x64e7ff,.32,.71);
 
     parent.add(g);
     return g;
@@ -21106,6 +21174,9 @@ light-blue Maps · Models · Visuals island to remove the overlap.
     const arm=box(.34,.06,.06,0x40596a); arm.position.set(x+.14*side,y+.80,z); parent.add(arm);
     const lamp=box(.15,.10,.15,0xfff0a8,{emissive:0xffd96a,emissiveIntensity:1.6}); lamp.position.set(x+.28*side,y+.76,z); parent.add(lamp);
     const light=new THREE.PointLight(0xffe4b2,.8,2.4,2); light.position.set(x+.28*side,y+.72,z); parent.add(light);
+    nightEmission(lamp,0xffd08a,1.9);
+    nightLight(light,0xffd6a1,2.6);
+    nightHalo(parent,x+.28*side,y+.76,z,.60,0xffc575,.48);
   }
 
   const satellites=[];
@@ -21303,6 +21374,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       const fireflySeeds=[[-2.35,-.35,.86],[-1.95,1.25,1.16],[-1.25,-1.65,1.04],[-.65,.85,1.32],[-.10,-.25,1.08],[.55,1.65,1.30],[1.10,.40,1.12],[1.62,-1.55,1.23],[2.20,.92,1.38],[2.62,-.35,1.10],[-2.65,1.75,1.24],[.35,-1.92,1.18]];
       fireflySeeds.forEach((p,i)=>addFirefly(g,p[0],p[1],p[2],i*.83));
       const forestGlow=new THREE.PointLight(0xffedbd,.8,5.2,2); forestGlow.position.set(-.25,1.05,.25); g.add(forestGlow);
+      nightLight(forestGlow,0xceff92,1.4);
     }
     if(meta.key==='projects'){
       /* Research island: field ecology + spatial modelling rather than a bedroom. */
@@ -21328,6 +21400,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
 
       const researchLight=new THREE.PointLight(0xffe9cb,1.0,4.5,2);
       researchLight.position.set(.25,1.55,.35); g.add(researchLight);
+      nightLight(researchLight,0x76ddff,3.0,new THREE.Vector3(-.64,1.60,.22));
     }
     if(meta.key==='skills'){
       /* V42 — open disco/equalizer stage. The three blocking rear columns remain removed.
@@ -21341,6 +21414,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
         b.userData.eq={baseY:.45,baseH:h,phase:i*1.17,speed:.0022+i*.00014};
         equalizerBars.push(b);
         g.add(b);
+        nightHalo(b,0,0,0,1.05,c,.22,1.28);
       });
     }
     if(meta.key==='gallery'){
@@ -21422,18 +21496,35 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       const buildingData=[[-1.35,-1.15,.74,0x2e8fb5],[-.55,-1.15,1.18,0x1e6f91],[.42,-1.10,.90,0x2fae9d],[1.25,-1.12,1.42,0x4a77c7]];
       buildingData.forEach(([x,z,h,c],i)=>{
         const b=box(.62,h,.62,c,{emissive:c,emissiveIntensity:.16}); b.position.set(x,.53+h/2,z); mark(b,'mini'); g.add(b);
+        nightEmission(b,c,.19);
         const rows=Math.max(1,Math.floor(h/.35));
         for(let wy=0;wy<rows;wy++){
           const yy=.74+wy*.30;
           /* Front and BACK windows. */
           [-.16,.16].forEach(wx=>{
             const wf=box(.10,.075,.026,0xaefbff,{emissive:0x57eaff,emissiveIntensity:1.25}); wf.position.set(x+wx,yy,z+.326); g.add(wf);
+            { const warm=(i+wy+(wx>0?1:0))%4===0;
+              nightColor(wf.material,warm?0xffe6ad:0xd6fbff);
+              nightEmission(wf,warm?0xffbd65:0x7eeaff,warm?2.0:1.8);
+              nightHalo(wf,0,0,0,.28,warm?0xffb75e:0x62dfff,.38,.23); }
             const wb=box(.10,.075,.026,0xaefbff,{emissive:0x57eaff,emissiveIntensity:1.25}); wb.position.set(x+wx,yy,z-.326); g.add(wb);
+            { const warm=(i+wy+(wx>0?1:0))%4===0;
+              nightColor(wb.material,warm?0xffe6ad:0xd6fbff);
+              nightEmission(wb,warm?0xffbd65:0x7eeaff,warm?2.0:1.8);
+              nightHalo(wb,0,0,0,.28,warm?0xffb75e:0x62dfff,.38,.23); }
           });
           /* Side windows make the towers identifiable from any rotation angle. */
           [-.16,.16].forEach(wz=>{
             const wl=box(.026,.075,.10,0xaefbff,{emissive:0x57eaff,emissiveIntensity:1.10}); wl.position.set(x-.326,yy,z+wz); g.add(wl);
+            { const warm=(i+wy+(wz>0?1:0))%4===0;
+              nightColor(wl.material,warm?0xffe6ad:0xd6fbff);
+              nightEmission(wl,warm?0xffbd65:0x7eeaff,warm?2.0:1.8);
+              nightHalo(wl,0,0,0,.28,warm?0xffb75e:0x62dfff,.38,.23); }
             const wr=box(.026,.075,.10,0xaefbff,{emissive:0x57eaff,emissiveIntensity:1.10}); wr.position.set(x+.326,yy,z+wz); g.add(wr);
+            { const warm=(i+wy+(wz>0?1:0))%4===0;
+              nightColor(wr.material,warm?0xffe6ad:0xd6fbff);
+              nightEmission(wr,warm?0xffbd65:0x7eeaff,warm?2.0:1.8);
+              nightHalo(wr,0,0,0,.28,warm?0xffb75e:0x62dfff,.38,.23); }
           });
         }
       });
@@ -21444,6 +21535,12 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       const cabin=box(.38,.20,.34,0xc4f5ff,{emissive:0x56dfff,emissiveIntensity:.18}); cabin.position.set(.05,.20,0); car.add(cabin);
       [[-.25,-.23],[-.25,.23],[.25,-.23],[.25,.23]].forEach(([xx,zz])=>{const wh=box(.14,.14,.08,0x121923);wh.position.set(xx,-.12,zz);car.add(wh);});
       mark(carBody,'mini'); g.add(car);
+      // Tiny warm-white headlights (night only). The daytime car is unchanged.
+      [-.13,.13].forEach(z=>{
+        const headlight=box(.035,.055,.075,0xfff1c2,{emissive:0xffdb91,emissiveIntensity:3});
+        headlight.position.set(.405,.015,z);headlight.userData.nightHalo=true;headlight.visible=false;car.add(headlight);nightHalos.push(headlight);
+        nightHalo(car,.425,.015,z,.29,0xffe0a2,.40);
+      });
 
       addStreetlight(g,-1.55,-.48,.55,1);
       addStreetlight(g,.15,.72,.55,-1);
@@ -21478,6 +21575,8 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       const sunGlow=new THREE.PointLight(0xffc857,7,7,2);
       sunGlow.position.copy(sun.position);
       g.add(sunGlow);
+      nightLight(sunGlow,0xbad4ff,4.2);
+      nightHalo(sun,0,0,0,2.18,0x9dbfff,.42);
       addPixelStar(g,.72,2.75,.22,.34,0xfff5b8);
       addPixelStar(g,1.1,2.24,-.62,.24,0xb7f5ff);
       addPixelStar(g,-1.18,2.25,.68,.22,0xfff0d0);
@@ -21550,7 +21649,13 @@ light-blue Maps · Models · Visuals island to remove the overlap.
     detachedScene.add(detachedFloat);
 
     /* Center only this floor and frame it automatically. */
-    const bbox=new THREE.Box3().setFromObject(clone);
+    const bbox=new THREE.Box3();
+    clone.updateWorldMatrix(true,true);
+    clone.traverse(obj=>{
+      if(obj.userData.nightHalo||obj.isSprite||!obj.isMesh||!obj.geometry)return;
+      if(!obj.geometry.boundingBox)obj.geometry.computeBoundingBox();
+      bbox.union(obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld));
+    });
     const center=bbox.getCenter(new THREE.Vector3());
     clone.position.sub(center);
     const size=bbox.getSize(new THREE.Vector3());
@@ -21627,11 +21732,17 @@ light-blue Maps · Models · Visuals island to remove the overlap.
   discoLightB.position.set(.55,-.96,-.35);
   discoGroup.add(discoLightB);
 
+  nightLight(discoLightA,0xa4daff,3.2);
+  nightLight(discoLightB,0xe9a9ff,2.8);
+  nightHalo(discoBall,0,0,0,1.72,0x9adfff,.30);
   const glintColors=[0xffffff,0x8ef4ff,0xff8fe4,0xffe783];
   for(let i=0;i<16;i++){
     const a=i/16*Math.PI*2;
     const r=.70+(i%3)*.08;
-    addPixelStar(discoGroup,Math.cos(a)*r,-.92+Math.sin(a*1.7)*.28,Math.sin(a)*r,.10+(i%4)*.018,glintColors[i%glintColors.length],discoGlints);
+    const color=glintColors[i%glintColors.length];
+    const glint=addPixelStar(discoGroup,Math.cos(a)*r,-.92+Math.sin(a*1.7)*.28,Math.sin(a)*r,.10+(i%4)*.018,color,discoGlints);
+    glint.children.forEach(mesh=>nightEmission(mesh,color,1.25));
+    nightHalo(glint,0,0,0,.39,color,.40);
   }
   platformGroups.get('skills')?.add(discoGroup);
 
@@ -21644,7 +21755,39 @@ light-blue Maps · Models · Visuals island to remove the overlap.
 
   // V69 — moonlit islands; keep material colors and all interaction logic unchanged.
   function applyHomeLighting(){
-    const night = document.documentElement.dataset.portfolioTheme === 'night';
+    const night = nightScene = document.documentElement.dataset.portfolioTheme === 'night';
+    nightHalos.forEach(obj=>{obj.visible=night;});
+    nightEmitters.forEach(({mat,dayColor,dayStrength,color,strength})=>{
+      if(night)mat.emissive.setHex(color);else mat.emissive.copy(dayColor);
+      mat.emissiveIntensity=night?strength:dayStrength;
+    });
+    nightColors.forEach(({mat,dayColor,color})=>{if(night)mat.color.setHex(color);else mat.color.copy(dayColor);});
+    nightLights.forEach(({light,dayColor,dayIntensity,dayPosition,color,intensity,position})=>{
+      if(night)light.color.setHex(color);else light.color.copy(dayColor);
+      light.intensity=night?intensity:dayIntensity;
+      light.position.copy(night&&position?position:dayPosition);
+    });
+    if(topSun){
+      const m=topSun.material;
+      m.color.setHex(night?0xe8f0ff:0xffcf4f);
+      m.emissive.setHex(night?0xb6d0f3:0xff9f1f);
+      m.emissiveIntensity=night?.72:1.15;
+      m.map=night?moonTexture:null;
+      m.emissiveMap=night?moonTexture:null;
+      m.needsUpdate=true;
+    }
+    discoMat.color.setHex(night?0xe7f4ff:0xe8fbff);
+    discoMat.emissive.setHex(night?0x93c9f0:0x1b5264);
+    discoMat.emissiveIntensity=night?.66:.45;
+    discoMat.metalness=night?.65:.98;
+    equalizerBars.forEach(b=>{b.material.emissiveIntensity=night?.74:.34*.40;});
+    fireflies.forEach(f=>{
+      const d=f.userData.firefly;
+      d.coreMat.opacity=night?1:.95;
+      d.haloMat.opacity=night?.15:.11;
+      f.nightGlow.material.opacity=.65;
+      f.scale.setScalar(night?1.28:1);
+    });
     scene.fog.color.setHex(night ? 0x101d36 : 0xe4e8ef);
     skyLight.color.setHex(night ? 0xc4dcff : 0xeaf5ff);
     skyLight.groundColor.setHex(night ? 0x5b607e : 0x9e8563);
@@ -22058,8 +22201,8 @@ light-blue Maps · Models · Visuals island to remove the overlap.
     cyanLight.position.x=Math.sin(t)*7;cyanLight.position.z=Math.cos(t)*7;
     discoBall.rotation.y=now*.00042;
     discoBall.rotation.x=Math.sin(now*.00022)*.10;
-    discoMat.emissiveIntensity=.38 + (Math.sin(now*.0042)+1)*.18;
-    discoGlints.forEach((s,i)=>{const p=.86+(Math.sin(now*.006+i*1.7)+1)*.48;s.scale.setScalar(p);s.rotation.z=now*.00075*(i%2?1:-1);});
+    discoMat.emissiveIntensity=nightScene ? .60+(Math.sin(now*.0042)+1)*.14 : .38 + (Math.sin(now*.0042)+1)*.18;
+    discoGlints.forEach((s,i)=>{const p=.86+(Math.sin(now*.006+i*1.7)+1)*.48;s.scale.setScalar(p*(nightScene?1.12:1));s.rotation.z=now*.00075*(i%2?1:-1);});
     fireflies.forEach((f,i)=>{
       const d=f.userData.firefly;
       const phase=now*.00125+d.phase;
@@ -22067,9 +22210,10 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       f.position.z=d.z+Math.cos(phase*.58+i*.7)*.14;
       f.position.y=d.y+Math.sin(phase*1.15+i*.9)*.12;
       const pulse=.35+(Math.sin(phase*3.2+i*1.4)+1)*.32;
-      d.coreMat.opacity=.55+pulse*.45;
-      d.haloMat.opacity=.035+pulse*.12;
-      f.scale.setScalar(.82+pulse*.34);
+      d.coreMat.opacity=nightScene?Math.min(1,.75+pulse*.25):.55+pulse*.45;
+      d.haloMat.opacity=nightScene?.08+pulse*.12:.035+pulse*.12;
+      f.nightGlow.material.opacity=.30+pulse*.43;
+      f.scale.setScalar((.82+pulse*.34)*(nightScene?1.25:1));
     });
     satellites.forEach((s,i)=>{
       const b=s.userData.hoverBase;
@@ -22085,7 +22229,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       const pulse=.52 + (Math.sin(now*e.speed + e.phase)+1)*.44;
       bar.scale.y=pulse;
       bar.position.y=e.baseY + (e.baseH*pulse)/2;
-      bar.material.emissiveIntensity=.20 + pulse*.26;
+      bar.material.emissiveIntensity=nightScene?.52+pulse*.35:.20 + pulse*.26;
     });
     scrollingTitleBands.forEach((band)=>{
       band.tex.offset.x=(band.phase + now*band.speed)%1;
@@ -22106,7 +22250,7 @@ light-blue Maps · Models · Visuals island to remove the overlap.
       mat.opacity=(i%2===0?.82:.27)+wave*(i%2===0?.07:.10);
     });
 
-    if(topSun){const p=1+(Math.sin(now*.0031)+1)*.035;topSun.scale.setScalar(p);topSun.material.emissiveIntensity=1.0+(Math.sin(now*.004)+1)*.28;}
+    if(topSun){const p=nightScene?1+(Math.sin(now*.0014)+1)*.012:1+(Math.sin(now*.0031)+1)*.035;topSun.scale.setScalar(p);topSun.material.emissiveIntensity=nightScene?.70+(Math.sin(now*.0015)+1)*.05:1.0+(Math.sin(now*.004)+1)*.28;}
     skyStars.forEach((s,i)=>{const p=.9+(Math.sin(now*.0048+i*1.9)+1)*.22;s.scale.setScalar(p);s.rotation.z=Math.sin(now*.0015+i)*.18;});
 
     platformGroups.forEach(group=>{
